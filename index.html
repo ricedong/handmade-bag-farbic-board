@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>布包 / 织物包品牌竞品看板</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#efe8dc;color:#27231d;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+    .page{max-width:1720px;min-height:100vh;margin:0 auto;padding:34px 42px;background:#fbf7ef}
+    header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:2px solid #27231d;padding-bottom:16px;margin-bottom:16px}
+    h1{font-size:34px;margin:0 0 8px;letter-spacing:0}.title p{margin:0;color:#6e6257;font-size:15px;line-height:1.5;max-width:900px}
+    .badge{border:1px solid #27231d;border-radius:999px;background:#fff;padding:8px 12px;font-size:14px;white-space:nowrap}
+    .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+    .tab{appearance:none;border:1px solid #d8cdbd;background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer;color:#27231d;min-height:76px}
+    .tab strong{display:block;font-size:13px;margin-bottom:5px}.tab span{display:block;font-size:11px;line-height:1.25;color:#6e6257}
+    .tab.active{background:#27231d;color:#fff;border-color:#27231d}.tab.active span{color:#eee0cc}
+    .summary{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:8px 0 12px;color:#6e6257;font-size:13px}.summary strong{color:#27231d}
+    .legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.legend span{display:inline-flex;align-items:center;gap:5px}
+    .star-dot{width:23px;height:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#b07720;color:#fff;font-size:13px;font-weight:900}
+    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;align-items:stretch}
+    .card{background:#fff;border:1px solid #d8cdbd;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:100%}.card.hidden{display:none}
+    .visual{height:132px;position:relative;overflow:hidden;background:#eee0cf}
+    .visual:before{content:"";position:absolute;inset:0;background:var(--pattern);opacity:.9}
+    .visual.has-img:before{display:none}
+    .visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .visual:after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(0deg,rgba(39,35,29,.22),rgba(39,35,29,0))}
+    .tag{position:absolute;top:8px;left:8px;background:#27231d;color:#fff;font-size:11px;border-radius:999px;padding:4px 8px;z-index:2}
+    .priority{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#b07720;color:#fff;z-index:2;font-size:16px;box-shadow:0 2px 8px rgba(39,35,29,.16)}
+    .content{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+    .brand{font-weight:850;font-size:16px;line-height:1.32;margin:0}.meta{font-size:11.5px;color:#7a4f39;line-height:1.35;margin:0}
+    .line{font-size:11.5px;line-height:1.38;color:#554d45;margin:0}.line b{color:#3d352d}
+    .signal{background:#f6f1e9;border-left:3px solid #b6895b;padding:7px 8px;border-radius:6px;font-size:11.3px;line-height:1.38;color:#554d45;margin-top:auto}
+    .risk{font-size:11.2px;line-height:1.35;color:#74534a;background:#fff7f1;border:1px solid #ead8ca;border-radius:6px;padding:6px 7px}
+    .link{font-size:11px;color:#8f452c;text-decoration:none;font-weight:750;margin-top:2px}
+    .note{margin-top:12px;border-top:1px solid #d8cdbd;padding-top:10px;font-size:12px;line-height:1.45;color:#6e6257;display:flex;justify-content:space-between;gap:18px}.note strong{color:#27231d}
+    .logic{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.logic-card{background:#fff;border:1px solid #d8cdbd;border-radius:12px;padding:14px}
+    .logic-card h2{font-size:18px;margin:0 0 10px}.logic-card h3{font-size:14px;margin:10px 0 6px;color:#7a4f39}
+    .logic-card p,.logic-card li{font-size:12px;line-height:1.5;color:#554d45}.logic-card p{margin:0 0 8px}.logic-card ul{margin:0;padding-left:18px}
+    .module-table{width:100%;border-collapse:collapse;margin-top:8px}.module-table th,.module-table td{border:1px solid #e0d6c8;padding:6px 7px;font-size:11.5px;text-align:left;vertical-align:top}.module-table th{background:#f4eadc}
+    @media(max-width:1280px){.tabs{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:760px){.page{padding:22px 16px}header,.summary,.note{display:block}.badge{display:inline-block;margin-top:12px}.tabs{grid-template-columns:repeat(2,1fr)}.grid,.logic{grid-template-columns:1fr}}
+    @media print{.page{max-width:none;padding:22px}.tabs{grid-template-columns:repeat(5,1fr)}.tab{min-height:58px;padding:7px}.tab span{font-size:9.5px}.grid{grid-template-columns:repeat(5,1fr);gap:7px}.visual{height:90px}.content{gap:4px}.brand{font-size:13px}.line,.signal,.risk{font-size:9.5px}.logic{grid-template-columns:1fr}.logic-card p,.logic-card li,.module-table th,.module-table td{font-size:9.5px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="title">
+      <h1>布包 / 织物包品牌竞品看板</h1>
+      <p>独立于原全球手作包看板。本页聚焦布料、染织、软塌衣物包、旅游布包、旧布共创和社区工艺，用来判断“东方布包系统”应该从哪些产品模块切入。</p>
+    </div>
+    <div class="badge">48 个样本 · 4 类项目参考逻辑</div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="布包竞品分类"></nav>
+  <div class="summary">
+    <div>当前分类：<strong id="catName">全部</strong> · 显示 <strong id="count"></strong> 个品牌</div>
+    <div class="legend"><span><b class="star-dot">★</b>第一优先级</span><span>已有公开主图优先展示；新增西方品牌若暂未稳定抓图则保留纹理占位</span></div>
+  </div>
+  <section class="grid" id="grid"></section>
+  <section class="logic">
+    <div class="logic-card">
+      <h2>分类逻辑</h2>
+      <p>这批品牌不按国家管理，而按“项目能学到什么”收敛为 4 类：材料资产、旧料再造、基础大单品、地域/社区商品化。</p>
+      <h3>第一阶段建议</h3>
+      <ul>
+        <li>先用“基础包型 / 大单品”确定可成交包身：耐用、轻、好背、可挂、可复购。</li>
+        <li>再用“织物资产型”承载东方材料：包片、肩带、内袋、小布袋和挂件优先。</li>
+        <li>地域和社区工艺适合做低门槛小物、伴手礼和线下体验商品。</li>
+        <li>西方布艺大单品用于校准市场化：轻量、色彩、尺寸矩阵、渠道和复购。</li>
+        <li>旧布再造/回收再利用用于做故事款、限量款和共创服务，不作为唯一主线。</li>
+      </ul>
+      <h3>不建议第一阶段主推</h3>
+      <ul>
+        <li>满版民族图案大托特：容易变成旅游纪念品，日常背负门槛高。</li>
+        <li>昂贵古布限量包：供应、定价和品控都不稳定，更适合作为联名或展览款。</li>
+        <li>纯公益叙事布包：故事能建立好感，但日常功能和审美必须先成立。</li>
+        <li>过软衣物式包：松弛感好，但装载后容易塌，需要底托、内袋和肩带结构补强。</li>
+        <li>复杂拼布艺术包：适合形象款，不适合做第一阶段主力成交款。</li>
+      </ul>
+    </div>
+    <div class="logic-card">
+      <h2>产品模块</h2>
+      <table class="module-table">
+        <thead><tr><th>项目参考分类</th><th>核心作用</th><th>代表品牌</th></tr></thead>
+        <tbody>
+          <tr><td>织物资产型</td><td>建立东方材料、图案和染织语言</td><td>naze naze、COTTLE、tamaki niime、minä perhonen、Injiri</td></tr>
+          <tr><td>旧布再造 / 回收再利用</td><td>材料第二生命、一物一款、共创故事</td><td>FREITAG、RINZU、Mafia Bags、Rewilder、727 Sailbags、Sea Bags</td></tr>
+          <tr><td>基础包型 / 大单品</td><td>验证成交、复购、尺寸矩阵和日常功能</td><td>sasicco、Longchamp、BAGGU、LeSportsac、MZ Wallace、Susan Bijl</td></tr>
+          <tr><td>地域伴手礼 / 社区工艺</td><td>旅游场景、地方材料、低门槛小物和体验闭环</td><td>NaRaYa、Jim Thompson、Thai Tribal Crafts、Doi Tung、Sop Moei Arts</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="note">
+    <div><strong>核心判断：</strong>不要只做“东方图案布包”，而要做可靠基础布包系统，再用布片、肩带、小袋、挂件和旧布共创持续上新。</div>
+    <div><strong>下一步：</strong>为新增西方样本继续补核心包款图、价格带、SKU、渠道和社媒数据。</div>
+  </div>
+</main>
+<script>
+const CATS=[
+  [
+    "all",
+    "全部",
+    "48 个布包/织物包样本"
+  ],
+  [
+    "asset",
+    "织物资产型",
+    "布料、图案、染织本身成为品牌资产"
+  ],
+  [
+    "upcycle",
+    "旧布再造 / 回收再利用",
+    "旧布、旧帆、广告布、工业材料第二生命"
+  ],
+  [
+    "product",
+    "基础包型 / 大单品",
+    "可成交的托特、斜挎、通勤、收纳与尺寸矩阵"
+  ],
+  [
+    "tourism",
+    "地域伴手礼 / 社区工艺",
+    "旅游场景、地方材料、工坊和礼品化小物"
+  ]
+];
+const DATA=[
+  {
+    n: "naze naze",
+    p: 1,
+    c: "中国/云南/上海",
+    cats: [
+      "asset"
+    ],
+    tag: "织物资产",
+    m: "独龙族手织羊毛/棉、少数民族织物、可持续项目",
+    core: "Dulong River Wool Tote / phone bag / blanket",
+    signal: "ZUCZUG 于 2020 年创立 naze naze studio；项目可追溯至 2015 年独龙项目；曾在 London Craft Week / Fabric X 展示。",
+    value: "民族织物不是装饰，而是包身主材料；彩条可放在包片、内袋、肩带。",
+    risk: "色彩很强，照搬容易变民族风。",
+    link: "https://nazenaze.cn/"
+  },
+  {
+    n: "COTTLE",
+    p: 1,
+    c: "日本/冈山儿岛",
+    cats: [
+      "asset"
+    ],
+    tag: "布料高级化",
+    m: "棉麻、丹宁、天然染、原创织物、低速生产",
+    core: "Cotton & Linen Denim Tote / textile goods",
+    signal: "2015 年创立；位于日本 denim 重镇 Kojima；欧美买手店可见；品牌强调传统染色、耐久与织物身份。",
+    value: "布包可以不靠复杂包型，而靠面料、染色、触感和时间感取胜。",
+    risk: "价格高、服装属性强，包只是延展。",
+    link: "https://cottle.jp/cottleus/"
+  },
+  {
+    n: "tamaki niime",
+    p: 1,
+    c: "日本/兵库西胁",
+    cats: [
+      "asset"
+    ],
+    tag: "一件一布",
+    m: "播州织、one-of-a-kind 色纱、柔软织物",
+    core: "HACO bag / business bag / sholupo",
+    signal: "2006 年成立；官方 brand story 清晰；产品覆盖织物、服装、包袋和生活方式。",
+    value: "每块布都能成为季节性包片、肩带和内袋。",
+    risk: "色彩随机感强，需要项目自己的色彩约束。",
+    link: "https://www.niime.jp/brandstory.html"
+  },
+  {
+    n: "sasicco",
+    p: 1,
+    c: "日本/爱知",
+    cats: [
+      "product"
+    ],
+    tag: "基础布包",
+    m: "三河木棉、刺子织、柔道服/武道服技术",
+    core: "OBI tote / mini tote / drawstring / 2-way bag",
+    signal: "Tanei 创业于 1921 年；BEAMS JAPAN 有合作/快闪；BEAMS 页面显示 30 个 sasicco 商品。",
+    value: "轻、耐磨、可长期使用，适合工具布包和基础包身。",
+    risk: "武道感明显，项目要避免太硬朗。",
+    link: "https://www.beams.co.jp/en/brand/901483/"
+  },
+  {
+    n: "RINZU",
+    p: 1,
+    c: "日本",
+    cats: [
+      "upcycle"
+    ],
+    tag: "旧布共创",
+    m: "西阵库存布、古布、袋物、风吕敷、个人记忆布",
+    core: "fukuro / furoshiki / 古布定制",
+    signal: "小众手工袋物品牌，售卖 fukuro / furoshiki / 古布定制。",
+    value: "适合用户带旧衣、丝巾、旅行布料做包片或小袋。",
+    risk: "规模小，更适合方法参考。",
+    link: "https://rinzu.theshop.jp/"
+  },
+  {
+    n: "Daniela Gregis",
+    p: 1,
+    c: "意大利",
+    cats: [
+      "product"
+    ],
+    tag: "衣物式布包",
+    m: "亚麻、羊毛、棉、钩织/布包、衣物式松弛结构",
+    core: "oversized linen tote / washed fabric bag",
+    signal: "独立设计师品牌，官网有 bag 单品；二级市场可见 linen tote、washed bag。",
+    value: "柔软、垂坠、不追求硬挺，适合东方生活方式肩背包。",
+    risk: "太服装化、价格高，功能需补强。",
+    link: "https://shop.danielagregis.it/"
+  },
+  {
+    n: "minä perhonen",
+    p: 2,
+    c: "日本",
+    cats: [
+      "asset"
+    ],
+    tag: "图案系统",
+    m: "原创 textile、刺绣、印花、长期图案系统",
+    core: "tote / shoulder / pocket bag / PORTER 联名",
+    signal: "1995 年创立；自营店、线上店、跨品类生活方式。",
+    value: "建立图案宇宙，让包只是 textile world 的载体。",
+    risk: "已是成熟生活方式品牌，不宜只学表面图案。",
+    link: "https://www.mina-perhonen.jp/online_store/fashion/bags/"
+  },
+  {
+    n: "ARTS&SCIENCE",
+    p: 2,
+    c: "日本",
+    cats: [
+      "product"
+    ],
+    tag: "口金结构",
+    m: "亚麻、口金、生活器物审美",
+    core: "Gamaguchi bag / linen canvas bag",
+    signal: "高端生活方式买手/自有品牌，口金包长期被讨论。",
+    value: "传统口金可变成高级日常小包。",
+    risk: "高端小众，量产路径不明显。",
+    link: "https://arts-science.com/en/products/gamaguchi23aw/"
+  },
+  {
+    n: "Kitta",
+    p: 2,
+    c: "日本/冲绳",
+    cats: [
+      "product"
+    ],
+    tag: "草木染",
+    m: "琉球蓝、植物染、自然染织",
+    core: "natural dyed shoulder tote / textile products",
+    signal: "通过 Meditations 等渠道可见 natural dye shoulder bag。",
+    value: "颜色来自地方植物而不是复杂图案，适合节气色包。",
+    risk: "渠道小，品牌信息分散。",
+    link: "https://meditations.jp/en/products/meditations-shoulder-bag-kitta-natural-dye-%E7%9F%A2%E8%BB%8A%E7%8E%89"
+  },
+  {
+    n: "Ino-kichi",
+    p: 2,
+    c: "日本/京都",
+    cats: [
+      "product"
+    ],
+    tag: "京都印染",
+    m: "传统印染工作室、京都布料、口金/Benri bag",
+    core: "tote / gamaguchi shoulder / purse",
+    signal: "京都传统 fabric printing studio 原创品牌。",
+    value: "图案布日常化，适合低门槛京都式布包参考。",
+    risk: "审美偏纪念品，需要筛选。",
+    link: "https://www.zusetsu.com/about-ino-kichi-bags"
+  },
+  {
+    n: "45R",
+    p: 2,
+    c: "日本",
+    cats: [
+      "upcycle"
+    ],
+    tag: "养成感",
+    m: "帆布、丹宁、自然靛蓝、旧衣感、日式留白",
+    core: "canvas tote / denim goods / textile small goods",
+    signal: "全球官网销售；以自研面料、denim、自然靛蓝和旧衣感著称。",
+    value: "旧不是脏，而是时间感和养成感。",
+    risk: "品牌太成熟且服装为主，不宜正面模仿。",
+    link: "https://45rglobal.com/products/no-2-canvas-tote-bag-4-5l-60390231"
+  },
+  {
+    n: "PROLETA RE ART",
+    p: 3,
+    c: "日本",
+    cats: [
+      "upcycle"
+    ],
+    tag: "高级修补",
+    m: "boro、sashiko、再造丹宁、手工修补",
+    core: "boro denim tote",
+    signal: "MR PORTER 等渠道可见 boro denim tote。",
+    value: "旧布修补也可以很高级。",
+    risk: "非常高价，小众艺术化。",
+    link: "https://www.mrporter.com/en-us/mens/product/proleta-re-art/accessories/totes/logo-appliqued-sashiko-boro-denim-tote-bag/1647597345344669"
+  },
+  {
+    n: "TERAS / Sashiko Boro",
+    p: 3,
+    c: "日本",
+    cats: [
+      "upcycle"
+    ],
+    tag: "古布 tote",
+    m: "古布 boro、刺子、靛蓝碎布",
+    core: "boro fabric tote bag",
+    signal: "独立电商，销售 boro fabric tote。",
+    value: "旧布随机拼贴 + 强化缝线。",
+    risk: "易显旧、重、民艺收藏化。",
+    link: "https://sashikoboro.com/en/products/boro-fabric-tote-bag"
+  },
+  {
+    n: "Makumo Textile / Fuwa Market",
+    p: 3,
+    c: "日本/京都",
+    cats: [
+      "asset"
+    ],
+    tag: "手染图案",
+    m: "手染帆布、型染、动物/图案 textile",
+    core: "potato bag / hand-dyed canvas bags",
+    signal: "Fuwa Market 可见 Kyoto hand-dyed canvas bags 和 Makumo Textile potato bag。",
+    value: "手染图案布包的商业友好版本。",
+    risk: "图案感偏可爱，需控制成人感。",
+    link: "https://fuwamarket.com/"
+  },
+  {
+    n: "Injiri",
+    p: 3,
+    c: "印度",
+    cats: [
+      "asset"
+    ],
+    tag: "手织格纹",
+    m: "手织棉、Madras、传统印度纺织",
+    core: "textile goods / garment-based material reference",
+    signal: "2009 年由 textile designer Chinar Farooqui 创立；国际买手渠道可见。",
+    value: "传统布料可以非常克制，适合布片和内袋。",
+    risk: "包袋相关性弱。",
+    link: "https://www.injiri.com/"
+  },
+  {
+    n: "Maison Bengal",
+    p: 2,
+    c: "英国/孟加拉",
+    cats: [
+      "product"
+    ],
+    tag: "自然材料",
+    m: "黄麻、棉、kantha、公平贸易",
+    core: "market bag / jute bag / pouch",
+    signal: "官网/买手店销售，公平贸易叙事清晰。",
+    value: "大众价位自然材料包，适合基础布/麻包商业化。",
+    risk: "容易偏环保购物袋。",
+    link: "https://www.maisonbengal.co.uk/"
+  },
+  {
+    n: "Heddle & Hide",
+    p: 2,
+    c: "美国",
+    cats: [
+      "product"
+    ],
+    tag: "织物+皮革",
+    m: "手织面料、天然染、皮革结合",
+    core: "hand-woven handbags / crossbody",
+    signal: "官网定位 slow-fashion luxury handbags。",
+    value: "布料包也可进入 luxury handbag 语境。",
+    risk: "风格偏西式乡村，需转译。",
+    link: "https://heddleandhide.com/"
+  },
+  {
+    n: "Sol Authentica / Tz'utuji Artisans",
+    p: 3,
+    c: "危地马拉",
+    cats: [
+      "tourism"
+    ],
+    tag: "有机染织",
+    m: "organic natural dyes、手织 jasper 技术",
+    core: "organic dyed handwoven tote",
+    signal: "电商销售 handwoven tote。",
+    value: "天然染 tote 的结构、价格和叙事参考。",
+    risk: "更偏公益/旅行纪念。",
+    link: "https://www.solauthentica.com/products/organic-dyed-handwoven-tote-bags"
+  },
+  {
+    n: "NaRaYa",
+    p: 1,
+    c: "泰国/曼谷",
+    cats: [
+      "tourism"
+    ],
+    tag: "旅游布包",
+    m: "泰国织物、蝴蝶结包、轻量布包、旅游伴手礼",
+    core: "drawstring tote / 布包 / 化妆包 / 小物袋",
+    signal: "泰国代表性布包伴手礼品牌；官网称产品由自有工厂及泰国本地社区参与生产；泰国旅游局列为购物点。",
+    value: "价格友好、SKU 丰富、易送礼、机场/商场可见。",
+    risk: "审美偏伴手礼和大众旅游。",
+    link: "https://www.naraya.com/en-th/pages/about-us"
+  },
+  {
+    n: "Jim Thompson",
+    p: 1,
+    c: "泰国/曼谷",
+    cats: [
+      "tourism"
+    ],
+    tag: "泰丝纪念品",
+    m: "泰丝、印花 textile、museum shop、生活方式产品",
+    core: "silk bags / scarves / travel gifts",
+    signal: "Thai Silk Company 1948 年成立；Jim Thompson House 是曼谷重要旅游/购物场景。",
+    value: "高端 textile 旅游纪念品、图案资产和博物馆店模型。",
+    risk: "更偏丝绸和高端礼品，布包功能性未必强。",
+    link: "https://www.jimthompson.com/"
+  },
+  {
+    n: "Thai Tribal Crafts Fair Trade",
+    p: 1,
+    c: "泰国/清迈",
+    cats: [
+      "tourism"
+    ],
+    tag: "公平贸易",
+    m: "Akha、Lahu、Hmong、Karen、Mien、Lawa 等山地民族手织/刺绣",
+    core: "tribal bag / drawstring bag / purse / cotton fabric bag",
+    signal: "1973 年成立；WFTO 认证；Chiang Mai 有店；产品国内外销售；提供手作课程/村落体验。",
+    value: "店铺 + 课程 + 村落体验 + 商品闭环。",
+    risk: "容易偏公益和纪念品，需要现代包型重做。",
+    link: "https://ttcrafts.co.th/"
+  },
+  {
+    n: "Doi Tung / The Gallery",
+    p: 2,
+    c: "泰国/清莱/曼谷",
+    cats: [
+      "tourism"
+    ],
+    tag: "发展项目",
+    m: "Doi Tung hill tribe pattern handwoven fabric、社区女性缝制",
+    core: "large handwoven fabric bag",
+    signal: "Doi Tung Development Project 社区背景；The Gallery 售卖 THB 990 手织包。",
+    value: "价格清楚、故事清楚、日常容量明确。",
+    risk: "造型相对朴素，需要提升时尚感。",
+    link: "https://www.thegallery-shop.com/doitung-bag/"
+  },
+  {
+    n: "Sop Moei Arts",
+    p: 2,
+    c: "泰国/Mae Hong Son / Chiang Mai",
+    cats: [
+      "tourism"
+    ],
+    tag: "长期社区",
+    m: "Karen 手织、竹/棉 textile、非营利工艺项目",
+    core: "textile bags / home textile / collection bags",
+    signal: "与 Karen 社区合作 40 年；Bangkok shop 有 Balloon bag Collection 促销。",
+    value: "长期社区合作和设计化呈现。",
+    risk: "包袋不是唯一主业，需筛选具体款。",
+    link: "https://sopmoeiarts.com/en-us"
+  },
+  {
+    n: "MaloomaHandmade",
+    p: 3,
+    c: "泰国/Chiang Rai / Akha",
+    cats: [
+      "tourism"
+    ],
+    tag: "一件一款",
+    m: "Akha 刺绣、Hmong/Lisu/Mien/Lahu/Karen 等 hill tribe 图案融合",
+    core: "shoulder bag / fanny pack / embroidered bags",
+    signal: "2020 年疫情后创业；线上与 local farmers' markets 销售。",
+    value: "年轻个体品牌 + 母女/族群故事 + 一件一款。",
+    risk: "规模小，产品偏手工市集。",
+    link: "https://www.maloomahandmade.com/about"
+  },
+  {
+    n: "Lova Thai",
+    p: 3,
+    c: "泰国/北部村落",
+    cats: [
+      "tourism"
+    ],
+    tag: "自然材料",
+    m: "Naga woven cloth、Hmong hemp fabric、water hyacinth、Yam-Chang bag",
+    core: "hemp fabric bag / beach tote / utility tote",
+    signal: "官网销售 handmade natural and traditional products；强调 local village artisans。",
+    value: "旅游自然材料 + 少数民族布包 + 轻伴手礼。",
+    risk: "商品系统较散，需筛选项目语言。",
+    link: "https://www.lovathai.com/our-craft"
+  },
+  {
+    n: "Borirak",
+    p: 3,
+    c: "泰国",
+    cats: [
+      "tourism"
+    ],
+    tag: "泰国印花",
+    m: "Thai fabric prints、authentic Thai fabric bag",
+    core: "Thai print fabric bags",
+    signal: "官网定位 Thai handmade / authentic Thai fabric bag。",
+    value: "传统图案布包的旅游化表达。",
+    risk: "视觉可能偏旅游纪念品。",
+    link: "https://www.borirak.com/"
+  },
+  {
+    n: "THAÏS Eco Leather",
+    p: 3,
+    c: "泰国",
+    cats: [
+      "product"
+    ],
+    tag: "布+环保皮",
+    m: "local handwoven Thai cotton fabric + eco leather",
+    core: "Khun Sai Phon tote",
+    signal: "官网可见手织泰布与 eco leather 结合的 tote。",
+    value: "织物 + 环保皮革的城市化组合。",
+    risk: "不是纯布包，材料风格需进一步筛。",
+    link: "https://www.thais-ecoleathers.com/product-page/khun-sai-phon-tote-bag"
+  },
+  {
+    n: "Happa Bags",
+    p: 3,
+    c: "泰国/清迈",
+    cats: [
+      "product"
+    ],
+    tag: "帆布制造",
+    m: "14oz / 22oz 天然帆布、皮革、旅行包制造",
+    core: "tote / travel bag / canvas leather bags",
+    signal: "2002 年创立于 Chiang Mai；服务 private label、wholesale、export。",
+    value: "泰国包袋制造和基础帆布包品质参考。",
+    risk: "更偏制造商/私标，不是强审美品牌。",
+    link: "https://www.happabags.com/"
+  },
+  {
+    n: "Chaksarn",
+    p: 3,
+    c: "泰国",
+    cats: [
+      "product"
+    ],
+    tag: "天然材料",
+    m: "Thai wicker / krajud / leather",
+    core: "wicker tote / small tote / handwoven bag",
+    signal: "2018 年创立，主打传统泰国材料 + genuine leather。",
+    value: "旅游包中天然材料 + 皮革精修的高端化。",
+    risk: "更偏草编/藤编，和本轮布包略有距离。",
+    link: "https://chaksarn.com/"
+  },
+  {
+    n: "Thai Artist Collective / Colorful 4U / Toanoi",
+    p: 3,
+    c: "泰国/清迈/海外渠道",
+    cats: [
+      "tourism"
+    ],
+    tag: "跨境集合",
+    m: "vintage Hmong embroidered fabric、hemp、hill tribe textile",
+    core: "tote / crossbody / sacoche / embroidered bags",
+    signal: "海外电商销售 handmade in Chiang Mai 的 Hmong tote/crossbody；Colorful 4U 称与 Chiang Mai artisans 直接合作。",
+    value: "游客购买后的海外转售和跨境小品牌模式。",
+    risk: "多为集合店/零售商，不一定是原创品牌。",
+    link: "https://www.colorful4u.com/pages/embroidered-bags-artisans"
+  },
+  {
+    n: "Longchamp / Le Pliage",
+    p: 1,
+    c: "法国",
+    cats: [
+      "product"
+    ],
+    tag: "规模化尼龙布包",
+    m: "recycled polyamide canvas、Russian leather trim、foldable tote",
+    core: "Le Pliage tote / travel bag / pouch",
+    signal: "1948 年创立；Le Pliage 1993 年推出；公开资料称截至 2014 年已销售超过 3200 万只，是布艺折叠包规模化标杆。",
+    value: "学习“轻、能折叠、颜色多、旅行/通勤双场景”的大单品方法。",
+    risk: "品牌规模太大，项目不应直接进入经典尼龙托特红海。",
+    link: "https://www.longchamp.com/us/en/le-pliage/001/le-pliage-original/001001/"
+  },
+  {
+    n: "BAGGU",
+    p: 1,
+    c: "美国/旧金山",
+    cats: [
+      "product"
+    ],
+    tag: "大众复购",
+    m: "recycled nylon、cotton canvas、ripstop fabric",
+    core: "Standard Baggu / Duck Bag / Crescent Bag",
+    signal: "2007 年以 reusable bag 起家；官网、全球买手店与联名渠道强；Instagram 社媒声量高，产品上新节奏快。",
+    value: "低价入口 + 花色上新 + 可折叠环保袋，适合研究年轻用户复购。",
+    risk: "偏印花和大众潮流，东方项目需要更克制的材料语言。",
+    link: "https://www.baggu.com/"
+  },
+  {
+    n: "LeSportsac",
+    p: 2,
+    c: "美国/纽约",
+    cats: [
+      "product"
+    ],
+    tag: "轻量尼龙",
+    m: "ripstop nylon、printed fabric、zip pockets",
+    core: "Deluxe Everyday Bag / tote / crossbody / pouch",
+    signal: "1974 年创立；以轻量尼龙包、丰富印花和联名闻名；全球百货/旅行零售渠道长期可见。",
+    value: "学习轻量、多袋位、印花系列化和旅行收纳体系。",
+    risk: "功能旅行感强，需避免过度运动休闲。",
+    link: "https://www.lesportsac.com/"
+  },
+  {
+    n: "MZ Wallace",
+    p: 2,
+    c: "美国/纽约",
+    cats: [
+      "product"
+    ],
+    tag: "城市通勤尼龙",
+    m: "quilted nylon、recycled nylon、leather trim、modular pouches",
+    core: "Metro Tote / Sutton / Crosby",
+    signal: "2000 年创立；DTC 官网和美国百货渠道强；Metro quilted nylon 系列辨识度高。",
+    value: "学习软包如何通过绗缝、内袋、挂件和尺寸矩阵进入城市通勤。",
+    risk: "偏都市功能包，东方材料表达需用包片/挂件转译。",
+    link: "https://www.mzwallace.com/"
+  },
+  {
+    n: "Susan Bijl",
+    p: 2,
+    c: "荷兰/鹿特丹",
+    cats: [
+      "product"
+    ],
+    tag: "极简色块",
+    m: "bluesign ripstop nylon、two-tone color block",
+    core: "The New Shoppingbag / tote / pouch",
+    signal: "2000 年从 one shopping bag 开始；鹿特丹自营店和官网销售；以固定结构 + 色彩组合长期迭代。",
+    value: "学习单一包型如何靠颜色系统和尺寸延展形成长期产品。",
+    risk: "过于极简，需要补充东方材质温度。",
+    link: "https://www.susanbijl.nl/"
+  },
+  {
+    n: "Rive Droite Paris",
+    p: 2,
+    c: "法国/巴黎",
+    cats: [
+      "product"
+    ],
+    tag: "再生棉布包",
+    m: "recycled cotton、upcycled denim、deadstock fabric",
+    core: "Sauval / Célestins / weekend bag / pouch",
+    signal: "2016 年创立；主打 recycled materials、巴黎生活方式和女性工坊合作；官网 SKU 覆盖 tote、travel、baby、pouch。",
+    value: "学习再生棉布如何做成巴黎日常包和旅行小物体系。",
+    risk: "审美偏法式基础款，东方差异点要靠布料和配件。",
+    link: "https://rivedroite-paris.com/en"
+  },
+  {
+    n: "Rue de Verneuil",
+    p: 2,
+    c: "法国/巴黎",
+    cats: [
+      "product"
+    ],
+    tag: "法式帆布托特",
+    m: "cotton canvas、suede/leather trim、stripe / monogram",
+    core: "Traveller / Tote / Daily Bag",
+    signal: "2014 年由 Vincent Ribat 创立；巴黎品牌，国际买手渠道可见；以 canvas + leather 的法式旅行包语言为核心。",
+    value: "学习帆布包如何靠皮革边饰、比例和条纹建立高级感。",
+    risk: "和传统托特接近，需要避免只做法式帆布复刻。",
+    link: "https://www.ruedeverneuil.com/"
+  },
+  {
+    n: "Hindbag",
+    p: 2,
+    c: "法国/巴黎",
+    cats: [
+      "product"
+    ],
+    tag: "有机棉公益",
+    m: "GOTS organic cotton、thick canvas、embroidery",
+    core: "Cabas / banane / trousse / tote",
+    signal: "法国 organic cotton bag 品牌；与印度 NGO / ESAT 等社会项目合作；B2B 定制与零售并行。",
+    value: "学习有机棉布包如何结合社会项目、企业定制和日常 SKU。",
+    risk: "公益定制属性较强，需提升品牌审美辨识度。",
+    link: "https://hindbag.fr/en"
+  },
+  {
+    n: "Ally Capellino",
+    p: 3,
+    c: "英国/伦敦",
+    cats: [
+      "product"
+    ],
+    tag: "蜡棉工具包",
+    m: "waxed cotton canvas、leather、brass hardware",
+    core: "Frank rucksack / Hoy tote / satchel",
+    signal: "1980 年创立；英国独立包袋品牌，长期使用 waxed cotton、帆布和皮革，零售/联名渠道稳定。",
+    value: "学习布艺材料如何通过五金、皮革和工具包结构提高耐用价值。",
+    risk: "风格偏英式功能，东方项目需软化。",
+    link: "https://www.allycapellino.co.uk/"
+  },
+  {
+    n: "Filt 1860",
+    p: 3,
+    c: "法国/诺曼底",
+    cats: [
+      "product"
+    ],
+    tag: "棉网袋原型",
+    m: "cotton net、mesh、dyed cotton",
+    core: "French market net bag / filets / cabas",
+    signal: "1860 年创立的法国网袋制造商；经典 cotton net bag 通过颜色、尺寸和联名成为生活方式小物。",
+    value: "学习最简单的布艺结构如何靠颜色、产地和生活方式成为伴手礼。",
+    risk: "结构过于基础，需与东方挂件/内袋结合才有项目差异。",
+    link: "https://www.filt1860.fr/en/"
+  },
+  {
+    n: "FREITAG",
+    p: 1,
+    c: "瑞士/苏黎世",
+    cats: [
+      "upcycle"
+    ],
+    tag: "卡车篷布再造",
+    m: "retired truck tarps、bicycle inner tubes、seat belts",
+    core: "F13 TOP CAT messenger / tote / backpack / pouch",
+    signal: "1993 年由 Daniel 与 Markus Freitag 创立；以退役卡车篷布做 messenger bag 起家，官网强调每只包都是 one-off，并持续推进 Circular Tarp。",
+    value: "学习材料第二生命如何变成品牌识别、耐用功能和一物一图案的核心资产。",
+    risk: "符号非常强，不能直接学工业篷布视觉；应学习材料体系和编号化逻辑。",
+    link: "https://freitag.ch/mission/about-freitag/history"
+  },
+  {
+    n: "Mafia Bags",
+    p: 2,
+    c: "美国/加州 / 阿根廷起源",
+    cats: [
+      "upcycle"
+    ],
+    tag: "旧船帆包",
+    m: "upcycled sails、recycled dacron、climbing rope handles",
+    core: "surf tote / duffle / backpack / wetsuit bag",
+    signal: "2012 年创立于 Buenos Aires；官方称第一批包由 upcycled sail 制作，现于 California 裁剪缝制。",
+    value: "学习运动/户外废料如何转成轻、耐水、强韧的日常包。",
+    risk: "冲浪文化明显，东方项目需转换为旅行和城市日常语境。",
+    link: "https://mafiabags.com/pages/bios"
+  },
+  {
+    n: "Rewilder",
+    p: 2,
+    c: "美国/洛杉矶",
+    cats: [
+      "upcycle"
+    ],
+    tag: "气囊广告布再造",
+    m: "upcycled airbags、seatbelts、billboards、event fabric",
+    core: "Airbag Backpack / tote / limited event bags",
+    signal: "洛杉矶手工生产；官网明确展示 100% upcycled airbags and seatbelts 的背包，并做限量活动物料再造。",
+    value: "学习废弃工业布料如何做成限量批次和品牌合作礼品。",
+    risk: "材料来源偏工业，视觉可能硬，需要加入柔软织物层次。",
+    link: "https://www.rewilder.com/collections"
+  },
+  {
+    n: "Elvis & Kresse",
+    p: 2,
+    c: "英国",
+    cats: [
+      "upcycle"
+    ],
+    tag: "消防水带再造",
+    m: "decommissioned fire hose、rescued leather、parachute silk",
+    core: "fire-hose tote / overnight bag / belt / wallet",
+    signal: "官网长期销售由退役 British fire-hose 制作的包袋和配件；品牌公开强调 rescue and transform durable materials。",
+    value: "学习废弃材料如何进入高价礼品和奢侈手工语境。",
+    risk: "消防水带不是织物布包，更多参考材料再造叙事和高级化。",
+    link: "https://www.elvisandkresse.com/collections/fire-hose"
+  },
+  {
+    n: "727 Sailbags",
+    p: 2,
+    c: "法国/布列塔尼",
+    cats: [
+      "upcycle"
+    ],
+    tag: "航海帆布再造",
+    m: "recycled technical sails、spinnaker、nautical fabric",
+    core: "Dinghy backpack / tote / travel bags / cushions",
+    signal: "源自 Lorient, Brittany；官方强调 upcycling 与 circular economy，并用认证卡记录每块旧帆来源、船名和航行故事。",
+    value: "学习“材料履历卡”如何把旧布来源转成情绪价值和溢价。",
+    risk: "航海感很强，项目需换成东方材料履历，如旧衣、茶布、织带来源。",
+    link: "https://www.727sailbags.com/en/content/95-our-story"
+  },
+  {
+    n: "Sea Bags",
+    p: 2,
+    c: "美国/缅因州",
+    cats: [
+      "upcycle"
+    ],
+    tag: "旧帆托特",
+    m: "recycled sail cloth、rope、coastal textile",
+    core: "Wharf Tote / bucket bag / wristlet / custom sail bag",
+    signal: "1999 年成立；官网强调在 Portland, Maine 工作码头手工制作，每只包来自 recycled sail cloth。",
+    value: "学习地方目的地 + 旧帆材料 + 定制文字/图案的旅游伴手礼模型。",
+    risk: "海岸度假属性强，东方项目要替换为地方旅行记忆。",
+    link: "https://seabags.com/pages/about-us"
+  },
+  {
+    n: "Rareform",
+    p: 3,
+    c: "美国/洛杉矶",
+    cats: [
+      "upcycle"
+    ],
+    tag: "广告牌再造",
+    m: "retired billboard vinyl、weatherproof printed material",
+    core: "tote / backpack / surf bag / accessories",
+    signal: "2012 年创立；官方称把 retired billboards 转化为 one-of-a-kind bags and accessories。",
+    value: "学习大幅图像废料如何被裁切成唯一图案包。",
+    risk: "广告牌 vinyl 与东方布料距离较远，适合学裁切和唯一性。",
+    link: "https://www.rareform.com/pages/about-us"
+  },
+  {
+    n: "RÆBURN",
+    p: 3,
+    c: "英国/伦敦",
+    cats: [
+      "upcycle"
+    ],
+    tag: "军余布料重构",
+    m: "decommissioned military stock、parachute canopies、surplus fabrics",
+    core: "RÆMADE bags / parachute accessories / remade garments",
+    signal: "2009 年建立品牌；官网称 RÆMADE 通过拆解 surplus materials 和 parachute canopies 重构为限量设计。",
+    value: "学习军用/降落伞布如何转成轻量、可收纳、限量编号的时装包。",
+    risk: "服装属性强，包袋需作为材料和结构参考。",
+    link: "https://www.raeburndesign.co.uk/pages/about"
+  }
+];
+const patterns={
+  product:"repeating-linear-gradient(90deg,#d8c8af 0 8px,#c9b798 8px 10px),linear-gradient(135deg,#d6c2a4,#8a765e)",
+  asset:"repeating-linear-gradient(45deg,#d9c7a9 0 12px,#8e6f57 12px 16px,#ecdcc4 16px 28px),linear-gradient(135deg,#8d2f2f,#365f76)",
+  base:"repeating-linear-gradient(90deg,#d8c8af 0 8px,#c9b798 8px 10px),linear-gradient(135deg,#d6c2a4,#8a765e)",
+  soft:"radial-gradient(circle at 25% 30%,rgba(255,255,255,.45),transparent 28%),linear-gradient(135deg,#d9c8b8,#8c7f68)",
+  structure:"repeating-linear-gradient(45deg,#c4a56c 0 6px,#e8dac3 6px 12px,#77533d 12px 14px)",
+  upcycle:"linear-gradient(90deg,#294964 0 25%,#b9a37a 25% 45%,#6f3a32 45% 62%,#d8c7a9 62% 100%)",
+  tourism:"radial-gradient(circle at 16px 16px,#b94f3f 0 4px,transparent 5px),radial-gradient(circle at 42px 38px,#2f6b4f 0 5px,transparent 6px),linear-gradient(135deg,#f0d7a2,#d8a86d)",
+  community:"repeating-linear-gradient(135deg,#8d3f2f 0 8px,#e0c18c 8px 14px,#315e58 14px 22px)",
+  hybrid:"linear-gradient(135deg,#b98d5d 0 45%,#4b3729 45% 52%,#d8c7a9 52% 100%)"
+};
+const IMG={
+  1: "01_nazenaze.webp",
+  2: "02_COTTLE.webp",
+  3: "03_tamakiniime.webp",
+  4: "04_sasicco.jpg",
+  5: "05_RINZU.avif",
+  6: "06_DanielaGregis.png",
+  7: "07_minaperhonen.jpg",
+  8: "08_ARTSandSCIENCE.jpg",
+  9: "09_Kitta.webp",
+  10: "10_Ino-kichi.avif",
+  11: "11_45R.jpg",
+  12: "13_PROLETA_RE_ART.webp",
+  13: "14_TERASSashikoBoro.webp",
+  14: "15_MakumoTextileFuwaMarket.webp",
+  15: "16_Injiri.webp",
+  16: "18_MaisonBengal.webp",
+  17: "20_HeddleandHide.webp",
+  18: "22_SolAuthentica.webp",
+  19: "23_NaRaYa.webp",
+  20: "24_JimThompson.webp",
+  21: "25_Thai_Tribal_Crafts.png",
+  22: "26_DoiTungTheGallery.png",
+  23: "27_SopMoeiArts.webp",
+  24: "28_MaloomaHandmade.webp",
+  25: "29_Lova_Thai.png",
+  26: "30_Borirak.png",
+  27: "31_THAIS_Eco_Leather.png",
+  28: "32_Happa_Bags.png",
+  29: "33_Chaksarn.webp",
+  30: "35_Colorful4U.jpg",
+  31: "33_LongchampLePliage.webp",
+  32: "34_BAGGU.webp",
+  33: "35_LeSportsac.webp",
+  34: "36_MZWallace.webp",
+  35: "37_SusanBijl.webp",
+  36: "38_RiveDroiteParis.png",
+  37: "39_RuedeVerneuil.webp",
+  38: "40_Hindbag.webp",
+  39: "41_AllyCapellino.webp",
+  40: "42_Filt1860.jpg",
+  41: "43_FREITAG.webp",
+  42: "44_MafiaBags.webp",
+  43: "45_Rewilder.webp",
+  44: "46_ElvisKresse.webp",
+  46: "48_SeaBags.webp",
+  47: "Rareform.webp",
+  48: "50_RBURN.png"
+};
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));}
+function primaryCat(b){return b.cats[0]||"asset"}
+function card(b,i){
+  const p=patterns[primaryCat(b)]||patterns.asset;
+  const img=IMG[i+1]?`<img src="参考图素材/布包织物品牌公开参考图/${IMG[i+1]}" alt="${esc(b.n+" "+b.core)}">`:"";
+  return `<article class="card" data-cats="${b.cats.join(" ")}"><a class="visual ${img?'has-img':''}" href="${esc(b.link)}" target="_blank" rel="noreferrer" style="--pattern:${p}">${img}<span class="tag">${esc(b.tag)}</span>${b.p===1?'<span class="priority">★</span>':""}</a><div class="content"><p class="brand">${String(i+1).padStart(2,"0")}. ${esc(b.n)}</p><p class="meta">${esc(b.c)}</p><p class="line"><b>核心材料：</b>${esc(b.m)}</p><p class="line"><b>核心包款：</b>${esc(b.core)}</p><div class="signal"><b>市场化信号：</b>${esc(b.signal)}</div><p class="line"><b>借鉴点：</b>${esc(b.value)}</p><div class="risk"><b>风险：</b>${esc(b.risk)}</div>${b.link==="#"?"":`<a class="link" href="${esc(b.link)}" target="_blank" rel="noreferrer">打开品牌/商品页 →</a>`}</div></article>`;
+}
+const tabs=document.getElementById("tabs"),grid=document.getElementById("grid"),catName=document.getElementById("catName"),count=document.getElementById("count");
+tabs.innerHTML=CATS.map((c,i)=>`<button class="tab ${i===0?"active":""}" data-cat="${c[0]}"><strong>${c[1]}</strong><span>${c[2]}</span></button>`).join("");
+grid.innerHTML=DATA.map(card).join("");
+const tabEls=[...document.querySelectorAll(".tab")],cards=[...document.querySelectorAll(".card")];
+function apply(cat,label){let n=0;cards.forEach(card=>{const show=cat==="all"||card.dataset.cats.split(" ").includes(cat);card.classList.toggle("hidden",!show);if(show)n++;});catName.textContent=label;count.textContent=n;}
+tabEls.forEach(tab=>tab.addEventListener("click",()=>{tabEls.forEach(t=>t.classList.remove("active"));tab.classList.add("active");apply(tab.dataset.cat,tab.querySelector("strong").textContent);}));
+apply("all","全部");
+</script>
+</body>
+</html>
